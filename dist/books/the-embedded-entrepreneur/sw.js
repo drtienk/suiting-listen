@@ -45,10 +45,11 @@ self.addEventListener('fetch',event=>{const url=new URL(event.request.url);const
 
 const APP_VERSION='offline-1';
 const APP_CACHE='suiting-app-offline-v1';
+const COVER_ASSETS=["cover.jpg", "cover-artwork.jpg", "books/the-mom-test/cover.jpg", "books/the-mom-test/cover-artwork.jpg", "books/the-embedded-entrepreneur/cover.jpg", "books/the-embedded-entrepreneur/cover-artwork.jpg"];
 const libraryBase=base.pathname.includes('/books/')?new URL('../../',base):base;
 let downloadJob=null;
 function canonical(value){const url=new URL(value.url||value);url.hash='';url.search='';if(url.pathname.endsWith('/'))url.pathname+='index.html';return url.href;}
-function libraryAssets(){return ['index.html','library.js','library.css','offline.js','library.bin','icon.svg','apple-touch-icon.png'].map(file=>new URL(file,libraryBase).href);}
+function libraryAssets(){return [...COVER_ASSETS,'index.html','library.js','library.css','offline.js','library.bin','icon.svg','apple-touch-icon.png'].map(file=>new URL(file,libraryBase).href);}
 function bookAssets(){return [...new Set([...libraryAssets(),...[(base.href===libraryBase.href?'player.html':'index.html'),'app.js','unlock.js','offline.js','state.js','tracks.js','book.js','continuous.js','style.css','icon.svg','apple-touch-icon.png','manifest.webmanifest','locked/key-check.bin','locked/index.json'].map(file=>new URL(file,base).href)])];}
 async function shellResponse(request){
  const cache=await caches.open(APP_CACHE),key=canonical(request),cached=await cache.match(key),controller=new AbortController();

@@ -12,3 +12,5 @@
 @media(min-width:721px) and (max-height:1100px){.player{position:static}}
 
 .header-actions{display:flex;align-items:center;gap:12px}.app-update{font:inherit;font-size:12px;min-height:44px;padding:8px 12px;margin:0;border:1px solid #46606b;border-radius:8px;color:#a5e2cf;background:transparent;white-space:nowrap}.app-update:disabled{opacity:.55;cursor:wait}.app-update-status{font-size:13px;line-height:1.7;color:#a7b4c2;margin:14px 0 0}@media(max-width:360px){.header-actions{gap:6px}.header-actions .private,.header-actions .private-label{display:none}}
+
+.cover.has-image{padding:0;aspect-ratio:auto;background:transparent;box-shadow:0 14px 28px #0004;transform:none}.cover.has-image:before{display:none}.cover.has-image img{display:block;width:100%;height:auto}

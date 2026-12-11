@@ -10,6 +10,15 @@ const audio = $('audio');
 document.querySelectorAll('.topbar a.brand').forEach(link => {
   const target = new URL(link.href); target.searchParams.set('library', '1'); link.href = target.href;
 });
+document.querySelectorAll('.cover').forEach(cover => {
+  const image = document.createElement('img');
+  image.alt = book.title + ' book cover'; image.decoding = 'async';
+  image.addEventListener('load', () => { cover.replaceChildren(image); cover.classList.add('has-image');
+    // Also fit correctly when an older page stylesheet remains on the phone.
+    cover.style.cssText='padding:0;aspect-ratio:auto;background:transparent;transform:none';
+    image.style.cssText='display:block;width:100%;height:auto'; });
+  image.src = new URL('./cover.jpg', location.href).href;
+});
 let storageAvailable = true;
 let raw = null;
 try { raw = localStorage.getItem(STORAGE_KEY); } catch { storageAvailable = false; }
@@ -99,7 +108,7 @@ function updateMediaPosition() {
 }
 function setMediaMetadata() {
   if (!('mediaSession' in navigator) || !('MediaMetadata' in window)) return;
-  navigator.mediaSession.metadata = new MediaMetadata({title: `${tracks[state.track].label} · ${tracks[state.track].title}`, artist: book.author, album: book.title, artwork: [{src: new URL('./apple-touch-icon.png', location.href).href, sizes: '180x180', type: 'image/png'}]});
+  navigator.mediaSession.metadata = new MediaMetadata({title: `${tracks[state.track].label} · ${tracks[state.track].title}`, artist: book.author, album: book.title, artwork: [{src: new URL('./cover-artwork.jpg', location.href).href, sizes: '512x512', type: 'image/jpeg'}]});
 }
 function applySeek() {
   if (pendingSeek === null || audio.readyState < 1) return;
