@@ -54,7 +54,7 @@ async function shellResponse(request){
  const cache=await caches.open(APP_CACHE),key=canonical(request),cached=await cache.match(key),controller=new AbortController();
  // Reopening the home-screen app must not wait for a weak connection before
  // showing its saved page. Explicit app-refresh still fetches fresh assets.
- if(cached&&/\/(?:index|player)\.html$/.test(new URL(key).pathname))return cached;
+ if(cached&&/(?:\/(?:index|player)\.html|\.css)$/.test(new URL(key).pathname))return cached;
  const timer=setTimeout(()=>controller.abort(),cached?3000:12000);
  try{
   const response=await fetch(request,{signal:controller.signal,cache:'no-store'});

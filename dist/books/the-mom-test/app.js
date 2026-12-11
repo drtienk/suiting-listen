@@ -6,6 +6,10 @@ import { tracks } from './tracks.js';
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
+// Older cached HTML also needs an explicit library destination after upgrading.
+document.querySelectorAll('.topbar a.brand').forEach(link => {
+  const target = new URL(link.href); target.searchParams.set('library', '1'); link.href = target.href;
+});
 let storageAvailable = true;
 let raw = null;
 try { raw = localStorage.getItem(STORAGE_KEY); } catch { storageAvailable = false; }
