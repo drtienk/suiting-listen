@@ -56,6 +56,20 @@ for(const book of books){
  assert.equal(messages.filter(m=>m.type==='ready').length,1);
 }
 console.log('All three books finish only after encrypted audio, the library, and player assets are stored.');
+const savedKeys=keys.size;
+put(books[2].base+'app.js','updated player');
+let updateReply;
+await books[2].w.message({type:'app-refresh'},{postMessage:message=>updateReply=message});
+assert.equal(updateReply.ok,true);
+for(const book of books)assert(await availability(book.base));
+assert.equal(keys.size,savedKeys);
+assert.equal(await (await (await caches.open('suiting-app-offline-v1')).match(books[2].base+'app.js')).text(),'updated player');
+online=false;updateReply=null;
+await books[2].w.message({type:'app-refresh'},{postMessage:message=>updateReply=message});
+assert.equal(updateReply.ok,false);
+for(const book of books)assert(await availability(book.base));
+assert.equal(keys.size,savedKeys);
+console.log('App refresh updates the shell without removing downloaded books or keys; a failed offline update preserves them.');
 // Discard all worker memory: reopening must read persistent keys, indexes and blocks.
 online=false;
 for(const book of books){

@@ -27,6 +27,43 @@ export async function prepareLibrary(){
  if(!('serviceWorker' in navigator))return;
  try{await ensureWorker(libraryBase(moduleBase));}catch{}
 }
+export function setupUpdate({library=false}={}){
+ const button=document.getElementById('app-update'),status=document.getElementById('app-update-status');
+ if(!button||!status)return;
+ let busy=false;
+ function message(text){status.hidden=false;status.textContent=text;}
+ async function waitForActivation(worker){
+  if(!worker||worker.state==='activated')return;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{cleanup();reject(Error('worker timeout'));},30000);
+   function cleanup(){clearTimeout(timer);worker.removeEventListener('statechange',check);}
+   function check(){if(worker.state==='activated'){cleanup();resolve();}else if(worker.state==='redundant'){cleanup();reject(Error('worker unavailable'));}}
+   worker.addEventListener('statechange',check);check();
+  });
+ }
+ button.addEventListener('click',async()=>{
+  if(busy)return;
+  if(navigator.onLine===false){message('目前沒有網路，仍可收聽已儲存的書；連網後再更新 App。');return;}
+  const cancel=document.getElementById('offline-cancel');
+  if(cancel&&!cancel.hidden){message('請先完成或暫停離線儲存，再更新 App。');return;}
+  busy=true;button.disabled=true;message('正在更新 App，已下載的書和收聽進度會保留…');
+  try{
+   for(const base of [libraryBase(moduleBase),...(moduleBase.href===libraryBase(moduleBase).href?[]:[moduleBase])]){
+    const registration=await ensureWorker(base);await registration.update();
+    await waitForActivation(registration.installing||registration.waiting);
+   }
+   const registration=await ensureWorker();
+   await new Promise((resolve,reject)=>{
+    const channel=new MessageChannel(),timer=setTimeout(()=>{channel.port1.close();reject(Error('update timeout'));},40000);
+    channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();event.data.ok?resolve():reject(Error('network'));};
+    registration.active.postMessage({type:'app-refresh',library},[channel.port2]);
+   });
+   // Pause only once the update is ready, so the existing pause/pagehide handlers save the current position.
+   document.getElementById('audio')?.pause();
+   location.reload();
+  }catch{busy=false;button.disabled=false;message('暫時無法更新，請連網後再試。原有書本、離線音檔和進度都保留。');}
+ });
+}
 export async function offlineState(base=moduleBase){
  if(!('caches' in globalThis))return null;
  try{

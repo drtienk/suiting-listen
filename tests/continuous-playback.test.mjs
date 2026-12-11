@@ -31,7 +31,7 @@ function harness(folder,storage=new Map()){
  elements.set('audio',audio);document.visibilityState='visible';
  document.getElementById=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
  document.createElement=()=>new Element();document.querySelectorAll=()=>document.getElementById('chapter-list').children;
- const context=vm.createContext({book,tracks,continuous,setupOffline:async()=>{},document,window,navigator:{mediaSession:{setPositionState(s){assert(s.position>=0&&s.position<=s.duration);},setActionHandler(){}}},location:{href:'https://example.test/book/'},URL,MediaMetadata:class{},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>timers.push(fn),Date:class extends Date{static now(){return now;}}});
+ const context=vm.createContext({book,tracks,continuous,setupOffline:async()=>{},setupUpdate:()=>{},document,window,navigator:{mediaSession:{setPositionState(s){assert(s.position>=0&&s.position<=s.duration);},setActionHandler(){}}},location:{href:'https://example.test/book/'},URL,MediaMetadata:class{},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setInterval:fn=>timers.push(fn),Date:class extends Date{static now(){return now;}}});
  const strip=s=>s.replace(/^import .*$/gm,'').replace(/^export /gm,'');
  vm.runInContext(strip(fs.readFileSync(path.join(folder,'state.js'),'utf8')),context);
  vm.runInContext(strip(fs.readFileSync(path.join(folder,'app.js'),'utf8')),context);

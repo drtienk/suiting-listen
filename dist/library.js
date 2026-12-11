@@ -1,4 +1,5 @@
-import { prepareLibrary, offlineState } from './offline.js';
+import { prepareLibrary, offlineState, setupUpdate } from './offline.js?v=app-update-1';
+setupUpdate({library:true});
 const KEY_STORE='suiting-library-key-v1';
 const byId=id=>document.getElementById(id);
 const base=new URL('./',location.href);

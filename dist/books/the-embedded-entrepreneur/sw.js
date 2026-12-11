@@ -54,7 +54,7 @@ async function shellResponse(request){
  const cache=await caches.open(APP_CACHE),key=canonical(request),cached=await cache.match(key),controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),cached?3000:12000);
  try{
-  const response=await fetch(request,{signal:controller.signal});
+  const response=await fetch(request,{signal:controller.signal,cache:'no-store'});
   if(!response.ok||response.redirected){if(cached)throw Error('Use cached asset');return response;}
   try{await cache.put(key,response.clone());}catch{}
   return response;
@@ -137,9 +137,25 @@ async function removeOffline(file){
  const shell=await caches.open(APP_CACHE);await shell.delete(new URL('offline-state.json',base).href);
  // Keep the shell, encrypted catalog, keys, progress, and other books.
 }
+async function refreshAppAssets(assets){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000),fresh=[];
+ try{
+  for(const asset of assets){
+   const url=new URL(asset);url.searchParams.set('app-update',String(Date.now()));
+   const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+   if(!response.ok||response.redirected)throw Error('Update unavailable');
+   const headers=new Headers(response.headers);for(const name of ['Content-Encoding','Content-Length','Transfer-Encoding'])headers.delete(name);
+   fresh.push([canonical(asset),new Response(await response.arrayBuffer(),{status:200,headers})]);
+  }
+  const cache=await caches.open(APP_CACHE);
+  for(const [url,response] of fresh)await cache.put(url,response);
+ }finally{clearTimeout(timer);}
+}
 self.addEventListener('message',event=>{
  const data=event.data||{},port=event.ports?.[0];
- if(data.type==='offline-save'){
+ if(data.type==='app-refresh'){
+  event.waitUntil(refreshAppAssets(data.library?libraryAssets():bookAssets()).then(()=>port?.postMessage({ok:true})).catch(()=>port?.postMessage({ok:false})));
+ }else if(data.type==='offline-save'){
   if(downloadJob){if(port){downloadJob.ports.add(port);if(downloadJob.last)port.postMessage(downloadJob.last);}event.waitUntil(downloadJob.promise);return;}
   const job={ports:new Set(port?[port]:[]),controller:new AbortController(),cancelled:false};downloadJob=job;
   job.promise=saveOffline(data.file,data.id,job);event.waitUntil(job.promise);

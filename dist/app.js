@@ -1,4 +1,4 @@
-import { setupOffline } from './offline.js';
+import { setupOffline, setupUpdate } from './offline.js?v=app-update-1';
 import { book } from './book.js';
 import { continuous } from './continuous.js';
 import { STORAGE_KEY, restoreState, clampPosition, overallProgress } from './state.js';
@@ -287,3 +287,5 @@ selectTrack(initialIndex);
 if (!raw && storageAvailable) $('save-note').textContent = '会自动记住你听到的位置';
 
 if (continuous) void setupOffline({file:continuous.file,id:book.id});
+
+setupUpdate();
