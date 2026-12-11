@@ -1,3 +1,4 @@
+import { setupOffline } from './offline.js';
 import { book } from './book.js';
 import { continuous } from './continuous.js';
 import { STORAGE_KEY, restoreState, clampPosition, overallProgress } from './state.js';
@@ -284,3 +285,5 @@ const initialPosition = restored.positions[initialIndex] || 0;
 pendingSeek = initialPosition;
 selectTrack(initialIndex);
 if (!raw && storageAvailable) $('save-note').textContent = '会自动记住你听到的位置';
+
+if (continuous) void setupOffline({file:continuous.file,id:book.id});

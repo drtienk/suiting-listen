@@ -58,6 +58,7 @@
         <div class="player-options"><label class="speed-control" for="speed">播放速度<select id="speed" aria-label="播放速度"><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><span class="auto-next"><svg><use href="#i-check"/></svg>自动接下一章</span></div>
         <div class="save-note" role="status" aria-live="polite"><svg id="save-icon"><use href="#i-check"/></svg><span id="save-note">会自动记住你听到的位置</span></div>
         <div id="error" class="error" role="alert" hidden><p id="error-message"></p><button id="retry">重试播放</button></div>
+        <section class="offline-panel" aria-label="離線收聽"><h3>帶上飛機，也能接著聽</h3><p id="offline-status" role="status" aria-live="polite">正在檢查離線資料…</p><div class="offline-actions"><button id="offline-save" type="button">儲存供離線收聽</button><button id="offline-cancel" type="button" class="offline-secondary" hidden>暫停儲存</button><button id="offline-remove" type="button" class="offline-secondary" hidden>移除離線音檔</button></div><progress id="offline-progress" max="1" value="0" aria-label="離線儲存進度" hidden></progress><p>出發前保持此頁開啟，等顯示「已可離線收聽」，再開飛航模式試播。請勿清除 Safari 網站資料。</p></section>
         <audio id="audio" preload="metadata" playsinline></audio>
       </section>
       <section class="chapters" aria-labelledby="chapters-heading">
@@ -70,6 +71,6 @@
     <aside class="home-hint"><span>随时回来，接着听。</span><button id="install-help" aria-expanded="false" aria-controls="install-instructions">加入 iPhone 主屏幕</button><p id="install-instructions" hidden>在 Safari 打开这个网页，点「分享」，再选「添加到主屏幕」。以后点图标就能打开。请固定使用同一个入口收听。</p></aside>
     <noscript>请启用 JavaScript，以使用播放和记忆进度功能。</noscript>
   </div>
-  <script type="module" src="./unlock.js?v=continuous-1"></script>
+  <script type="module" src="./unlock.js?v=offline-1"></script>
 </body>
 </html>
