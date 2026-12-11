@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b29">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="随听">
+  <meta name="description" content="The Embedded Entrepreneur 私人有声书。打开，继续上次的收听。">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>随听 · The Embedded Entrepreneur</title>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 7V3m0 4h4M5 7a9 9 0 1 1-2 8"/><text x="12" y="15.7" text-anchor="middle" fill="currentColor" stroke="none" font-size="8" font-weight="700">15</text></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M19 7V3m0 4h-4m4 0a9 9 0 1 0 2 8"/><text x="12" y="15.7" text-anchor="middle" fill="currentColor" stroke="none" font-size="8" font-weight="700">15</text></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="m18 5-10 7 10 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="m6 5 10 7-10 7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Zm0 0v15"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6m5-10v14m5-12v10m5-7v4" stroke-width="2.5"/></symbol>
+  </defs></svg>
+  <section id="unlock-screen" class="unlock-screen"><div class="brand"><span class="brand-symbol">♫</span>随听</div><h1>你的私人收听空间</h1><p id="unlock-message">正在打开有声书…</p><form id="unlock-form"><label for="private-link">已有专属链接？粘贴到这里</label><input id="private-link" type="text" autocomplete="off" spellcheck="false" placeholder="粘贴完整收听链接"><button type="submit">打开有声书</button></form><p class="unlock-footnote">音档经过加密。持有专属链接才能收听。</p></section><div class="app" id="player-content" hidden>
+    <header class="topbar">
+      <a class="brand" href="../../" aria-label="返回书库"><span class="brand-symbol"><svg><use href="#i-sound"/></svg></span>随听<span class="brand-en">LISTEN, A LITTLE FURTHER.</span></a>
+      <span class="private-label">私人收听</span>
+    </header>
+    <main>
+      <section class="player" aria-label="有声书播放器">
+        <div class="book-intro">
+          <div class="cover" aria-label="The Embedded Entrepreneur 书封"><div class="cover-top">ARVID KAHL</div><div class="cover-title">The<br>Embedded<br>Entrepreneur<span class="cover-period">.</span></div><div class="cover-lines"><span></span><span></span><span></span></div><div class="cover-subtitle">MAKE SOMETHING<br>WORTH PASSING ON.</div></div>
+          <div class="book-heading"><p class="eyebrow">YOUR LISTENING SPACE</p><h1>The Embedded Entrepreneur</h1><p class="author">Arvid Kahl</p><p class="book-details">英文原文 · 男声朗读<br><span id="book-duration">全书 440 分钟</span></p></div>
+        </div>
+        <div class="now-playing">
+          <div class="section-label"><span id="chapter-label">引言</span><span id="chapter-count">附加内容</span></div>
+          <h2 id="chapter-title">Introduction</h2>
+          <p id="chapter-translation"></p>
+        </div>
+        <div class="scrubber">
+          <label class="sr-only" for="seek">章节播放进度</label>
+          <input id="seek" type="range" min="0" max="885.432" value="0" step="0.1" aria-valuetext="0 分 0 秒">
+          <div class="time-labels"><span id="current-time">0:00</span><span id="remaining-time">−14:45</span></div>
+        </div>
+        <div class="transport">
+          <button id="previous" class="icon-button chapter-skip" aria-label="上一章"><svg><use href="#i-prev"/></svg></button>
+          <button id="rewind" class="icon-button jump" aria-label="后退 15 秒"><svg><use href="#i-back"/></svg></button>
+          <button id="play" class="play-button" aria-label="播放"><svg><use id="play-symbol" href="#i-play"/></svg></button>
+          <button id="forward" class="icon-button jump" aria-label="快进 15 秒"><svg><use href="#i-forward"/></svg></button>
+          <button id="next" class="icon-button chapter-skip" aria-label="下一章"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <p id="play-caption" class="play-caption">开始收听</p>
+        <div class="player-options"><label class="speed-control" for="speed">播放速度<select id="speed" aria-label="播放速度"><option value="0.8">0.8×</option><option value="1" selected>1.0×</option><option value="1.15">1.15×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label><span class="auto-next"><svg><use href="#i-check"/></svg>自动接下一章</span></div>
+        <div class="save-note" role="status" aria-live="polite"><svg id="save-icon"><use href="#i-check"/></svg><span id="save-note">会自动记住你听到的位置</span></div>
+        <div id="error" class="error" role="alert" hidden><p id="error-message"></p><button id="retry">重试播放</button></div>
+        <audio id="audio" preload="metadata" playsinline></audio>
+      </section>
+      <section class="chapters" aria-labelledby="chapters-heading">
+        <div class="chapters-header"><div><p class="eyebrow">ONE CHAPTER AT A TIME</p><h2 id="chapters-heading">慢慢听，慢慢往前。</h2></div><span class="chapter-total">47 个音档</span></div>
+        <div class="book-progress"><div class="book-progress-label"><span>全书收听进度</span><strong id="overall-label">0%</strong></div><div class="progress-track"><div id="overall-bar"></div></div></div>
+        <ol id="chapter-list" class="chapter-list"></ol>
+        <footer><svg><use href="#i-book"/></svg><p>关掉网页也没关系。<br>下次回来，从这里继续。</p><span>进度保存在这台设备</span></footer>
+      </section>
+    </main>
+    <aside class="home-hint"><span>随时回来，接着听。</span><button id="install-help" aria-expanded="false" aria-controls="install-instructions">保存到 Safari 书签</button><p id="install-instructions" hidden>在 Safari 打开专属收听链接，点「分享」，再选「添加书签」。请保留完整链接，并固定使用这个入口收听。</p></aside>
+    <noscript>请启用 JavaScript，以使用播放和记忆进度功能。</noscript>
+  </div>
+  <script type="module" src="./unlock.js"></script>
+</body>
+</html>
