@@ -43,10 +43,11 @@ for(const folder of [site,...fs.readdirSync(path.join(site,'books')).map(name=>p
  const h=harness(folder);h.metadata();
  assert.equal(h.state().track,h.book.startTrack);
  assert.equal(h.audio.currentTime,h.continuous.offsets[h.book.startTrack]);
+ h.run('selectTrack(0,false)');
  await h.run('play()');
  assert.notEqual(h.elements.get('play-caption').textContent,'正在收听','a fulfilled play promise alone is not proof of playback');
  const counters=[h.audio.src,h.audio.loads,h.audio.pauses,h.audio.plays];
- for(let i=h.book.startTrack+1;i<h.tracks.length;i++){
+ for(let i=1;i<h.tracks.length;i++){
   h.audio.progress(h.continuous.offsets[i]+0.25);
   assert.equal(h.state().track,i);
   assert(Math.abs(h.state().positions[i]-0.25)<0.00001);
