@@ -1,5 +1,8 @@
 import { prepareLibrary, offlineState, setupUpdate } from './offline.js?v=resume-1';
 setupUpdate({library:true});
+if(window.matchMedia?.('(max-width:760px)').matches){
+ document.querySelectorAll('main').forEach(main=>{main.style.paddingTop='calc(25px + env(safe-area-inset-top,0px))';});
+}
 const KEY_STORE='suiting-library-key-v1';
 const byId=id=>document.getElementById(id);
 const base=new URL('./',location.href);

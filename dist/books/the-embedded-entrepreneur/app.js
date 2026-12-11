@@ -6,6 +6,13 @@ import { tracks } from './tracks.js';
 
 const $ = id => document.getElementById(id);
 const audio = $('audio');
+// Keep home-screen controls below the iPhone status bar, including with old CSS.
+document.querySelectorAll('.topbar').forEach(header => {
+  if (window.matchMedia?.('(max-width:720px)').matches) {
+    header.style.height = 'calc(90px + env(safe-area-inset-top,0px))';
+    header.style.paddingTop = 'calc(8px + env(safe-area-inset-top,0px))';
+  }
+});
 // Older cached HTML also needs an explicit library destination after upgrading.
 document.querySelectorAll('.topbar a.brand').forEach(link => {
   const target = new URL(link.href); target.searchParams.set('library', '1'); link.href = target.href;
