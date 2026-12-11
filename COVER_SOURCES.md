@@ -7,3 +7,4 @@ Retrieved December 11, 2026. Covers identify the corresponding books in the list
 | Write Useful Books — Rob Fitzpatrick | https://www.goodreads.com/book/show/58503394 | https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1625585892i/58503394.jpg |
 | The Mom Test — Rob Fitzpatrick | https://www.goodreads.com/book/show/52283963-the-mom-test | https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1566473431l/52283963.jpg |
 | The Embedded Entrepreneur — Arvid Kahl | https://www.goodreads.com/en/book/show/58051951-the-embedded-entrepreneur | https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1621103807i/58051951.jpg |
+| Stand Out — Dorie Clark | https://dorieclark.com/stand-out/ | https://dorieclark.com/wp-content/uploads/2023/07/StandOut-DorieClark.png |

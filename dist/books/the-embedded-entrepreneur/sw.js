@@ -45,7 +45,7 @@ self.addEventListener('fetch',event=>{const url=new URL(event.request.url);const
 
 const APP_VERSION='offline-1';
 const APP_CACHE='suiting-app-offline-v1';
-const COVER_ASSETS=["cover.jpg", "cover-artwork.jpg", "books/the-mom-test/cover.jpg", "books/the-mom-test/cover-artwork.jpg", "books/the-embedded-entrepreneur/cover.jpg", "books/the-embedded-entrepreneur/cover-artwork.jpg"];
+const COVER_ASSETS=["books/stand-out/cover-artwork.jpg","books/stand-out/cover.jpg","books/the-embedded-entrepreneur/cover-artwork.jpg","books/the-embedded-entrepreneur/cover.jpg","books/the-mom-test/cover-artwork.jpg","books/the-mom-test/cover.jpg","cover-artwork.jpg","cover.jpg"];
 const libraryBase=base.pathname.includes('/books/')?new URL('../../',base):base;
 let downloadJob=null;
 function canonical(value){const url=new URL(value.url||value);url.hash='';url.search='';if(url.pathname.endsWith('/'))url.pathname+='index.html';return url.href;}
