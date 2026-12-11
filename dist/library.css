@@ -5,3 +5,5 @@
 .header-actions{display:flex;align-items:center;gap:12px}.app-update{font:inherit;font-size:12px;min-height:44px;padding:8px 12px;margin:0;border:1px solid #46606b;border-radius:8px;color:#a5e2cf;background:transparent;white-space:nowrap}.app-update:disabled{opacity:.55;cursor:wait}.app-update-status{font-size:13px;line-height:1.7;color:#a7b4c2;margin:14px 0 0}@media(max-width:360px){.header-actions{gap:6px}.header-actions .private,.header-actions .private-label{display:none}}
 
 .book-art.has-image{padding:0;min-height:0;background:transparent;display:block;box-shadow:0 10px 20px #0004}.book-art.has-image img{display:block;width:100%;height:auto;border-radius:2px 5px 5px 2px}
+
+.book-card{overflow:hidden}.book-art.has-image{width:clamp(64px,20vw,104px);max-width:104px;min-width:0;overflow:hidden}.book-art.has-image img{max-width:100%;object-fit:contain}@media(max-width:760px){.book-card{min-height:0;padding:18px 16px;gap:16px}.book-content h2{font-size:18px}.author{margin-bottom:10px}.details{margin-bottom:12px}}
