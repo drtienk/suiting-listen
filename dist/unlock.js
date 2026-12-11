@@ -25,22 +25,23 @@ async function unlock(){
   const sealed=new Uint8Array(await response.arrayBuffer());
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12),additionalData:new TextEncoder().encode('key-check-v1')},key,sealed.subarray(12));
   if(new TextDecoder().decode(plain)!=='listen-audio-key-v1')throw Error('key');
-  await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-  const registration=await navigator.serviceWorker.ready;
-  if(!navigator.serviceWorker.controller)await new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('worker')),15000);
-   navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});
+  const registration=await navigator.serviceWorker.register('./sw.js?v=continuous-1',{scope:'./'});
+  const expectedWorker=new URL('./sw.js?v=continuous-1',location.href).href;
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',check);reject(Error('worker'));},15000);
+   function check(){if(navigator.serviceWorker.controller?.scriptURL===expectedWorker){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}}
+   navigator.serviceWorker.addEventListener('controllerchange',check);check();
   });
   await new Promise((resolve,reject)=>{
    const channel=new MessageChannel();const timeout=setTimeout(()=>reject(Error('worker')),15000);
    channel.port1.onmessage=e=>{clearTimeout(timeout);e.data.ok?resolve():reject(Error('worker'));};
-   (navigator.serviceWorker.controller||registration.active).postMessage({type:'unlock',key:Array.from(raw)},[channel.port2]);
+   registration.active.postMessage({type:'unlock',key:Array.from(raw)},[channel.port2]);
   });
   try{localStorage.setItem(STORAGE,value);}catch{}
   // The fragment is never sent in an HTTP request; retain it for bookmarking.
   document.getElementById('unlock-screen').hidden=true;
   document.getElementById('player-content').hidden=false;
-  await import('./app.js');
+  await import('./app.js?v=continuous-1');
  }catch(error){panel(error.name==='OperationError'?'这个收听链接无法解锁音档，请使用原本的完整链接。':'暂时无法准备音档，请检查网络后重新打开此链接。');}
 }
 void unlock();

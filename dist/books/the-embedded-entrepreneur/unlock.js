@@ -25,8 +25,8 @@ async function unlock(){
   const sealed=new Uint8Array(await response.arrayBuffer());
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12),additionalData:new TextEncoder().encode('key-check-v1')},key,sealed.subarray(12));
   if(new TextDecoder().decode(plain)!=='listen-audio-key-v1')throw Error('key');
-  const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
-  const expectedWorker=new URL('./sw.js',location.href).href;
+  const registration=await navigator.serviceWorker.register('./sw.js?v=continuous-1',{scope:'./'});
+  const expectedWorker=new URL('./sw.js?v=continuous-1',location.href).href;
   await new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{navigator.serviceWorker.removeEventListener('controllerchange',check);reject(Error('worker'));},15000);
    function check(){if(navigator.serviceWorker.controller?.scriptURL===expectedWorker){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);resolve();}}
@@ -41,7 +41,7 @@ async function unlock(){
   // The fragment is never sent in an HTTP request; retain it for bookmarking.
   document.getElementById('unlock-screen').hidden=true;
   document.getElementById('player-content').hidden=false;
-  await import('./app.js');
+  await import('./app.js?v=continuous-1');
  }catch(error){panel(error.name==='OperationError'?'这个收听链接无法解锁音档，请使用原本的完整链接。':'暂时无法准备音档，请检查网络后重新打开此链接。');}
 }
 void unlock();

@@ -13,12 +13,12 @@ self.addEventListener('message',event=>{
  event.waitUntil((async()=>{try{await saveKey(new Uint8Array(event.data.key));event.ports[0]?.postMessage({ok:true});}catch{event.ports[0]?.postMessage({ok:false});}})());
 });
 async function index(){if(!indexPromise)indexPromise=fetch(new URL('locked/index.json',base)).then(r=>{if(!r.ok)throw Error('Audio index unavailable');return r.json();}).catch(e=>{indexPromise=null;throw e;});return indexPromise;}
-async function encryptedChunk(name){
- const config=await index();const url=config.assetBase?new URL(name,config.assetBase).href:new URL('locked/'+name,base).href;const cache=await caches.open(CACHE_NAME);const cached=await cache.match(url);if(cached)return cached.arrayBuffer();
+async function encryptedChunk(name,meta){
+ const config=await index();const assetBase=meta.assetBase||config.assetBase;const url=assetBase?new URL(name,assetBase).href:new URL('locked/'+name,base).href;const cache=await caches.open(CACHE_NAME);const cached=await cache.match(url);if(cached)return cached.arrayBuffer();
  const response=await fetch(url);if(!response.ok)throw Error('Audio chunk unavailable');
  try{await cache.put(url,response.clone());}catch{}return response.arrayBuffer();
 }
-async function decodeChunk(meta,file,chunkIndex,key){const sealed=new Uint8Array(await encryptedChunk(meta.chunks[chunkIndex]));return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12),additionalData:new TextEncoder().encode(file+':'+chunkIndex)},key,sealed.subarray(12)));}
+async function decodeChunk(meta,file,chunkIndex,key){const sealed=new Uint8Array(await encryptedChunk(meta.chunks[chunkIndex],meta));return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:sealed.subarray(0,12),additionalData:new TextEncoder().encode(file+':'+chunkIndex)},key,sealed.subarray(12)));}
 async function audioResponse(request,file){
  try{
   const key=await readKey();if(!key)return new Response('Open your private listening link to unlock.',{status:401});

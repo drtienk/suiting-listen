@@ -1,4 +1,5 @@
 import { book } from './book.js';
+import { continuous } from './continuous.js';
 import { STORAGE_KEY, restoreState, clampPosition, overallProgress } from './state.js';
 import { tracks } from './tracks.js';
 
@@ -14,14 +15,23 @@ let dragging = false;
 let lastSave = 0;
 let waiting = false;
 let playRequest = 0;
+let confirmedPlaying = false;
+let lastPlaybackTime = 0;
+let lastProgressAt = Date.now();
+function mediaPosition(seconds, index = state.track) { return continuous ? continuous.offsets[index] + seconds : seconds; }
+function chapterAt(seconds) {
+  let index = 0;
+  while (index + 1 < tracks.length && seconds >= continuous.offsets[index + 1]) index++;
+  return index;
+}
 let hadSavedPosition = !!raw && (state.positions[state.track] || 0) > 0;
 
 function time(seconds) {
   const s = Math.max(0, Math.floor(Number(seconds) || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-function duration() { return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : tracks[state.track].seconds; }
-function position() { return pendingSeek !== null ? pendingSeek : audio.currentTime || 0; }
+function duration() { return continuous ? tracks[state.track].seconds : Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : tracks[state.track].seconds; }
+function position() { return pendingSeek !== null ? pendingSeek : clampPosition((audio.currentTime || 0) - (continuous ? continuous.offsets[state.track] : 0), duration()); }
 function save(capture = true) {
   if (switching) return;
   if (capture) state.positions[state.track] = clampPosition(position(), duration());
@@ -67,18 +77,19 @@ function renderProgress() {
   updateMediaPosition();
 }
 function renderPlayback() {
-  const playing = !audio.paused && !audio.ended;
-  $('play-symbol').setAttribute('href', playing ? '#i-pause' : '#i-play');
-  $('play').setAttribute('aria-label', playing ? '暂停' : position() > 0 ? '继续播放' : '播放');
-  $('play').setAttribute('aria-busy', String(waiting));
-  $('play-caption').textContent = waiting ? '正在加载音档…' : playing ? '正在收听' : audio.ended && state.track === tracks.length - 1 ? '全书已听完 · 可重新收听本章' : hadSavedPosition || position() > 0 ? '继续上次的收听' : '开始收听';
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  const active = !audio.paused && !audio.ended;
+  const playing = active && confirmedPlaying && !waiting;
+  $('play-symbol').setAttribute('href', active ? '#i-pause' : '#i-play');
+  $('play').setAttribute('aria-label', active ? '暂停' : position() > 0 ? '继续播放' : '播放');
+  $('play').setAttribute('aria-busy', String(waiting || (active && !confirmedPlaying)));
+  $('play-caption').textContent = waiting ? '正在加载音档…' : active && !confirmedPlaying ? '正在开始播放…' : playing ? '正在收听' : audio.ended && state.track === tracks.length - 1 ? '全书已听完 · 可重新收听本章' : hadSavedPosition || position() > 0 ? '继续上次的收听' : '开始收听';
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing ? 'playing' : active ? 'none' : 'paused';
 }
 function clearError() { $('error').hidden = true; }
 function showError(message) { waiting = false; $('error-message').textContent = message; $('error').hidden = false; renderPlayback(); }
 function updateMediaPosition() {
   if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-  try { navigator.mediaSession.setPositionState({duration: audio.duration, playbackRate: audio.playbackRate, position: clampPosition(position(), audio.duration)}); } catch {}
+  try { navigator.mediaSession.setPositionState({duration: duration(), playbackRate: audio.playbackRate, position: clampPosition(position(), duration())}); } catch {}
 }
 function setMediaMetadata() {
   if (!('mediaSession' in navigator) || !('MediaMetadata' in window)) return;
@@ -87,7 +98,7 @@ function setMediaMetadata() {
 function applySeek() {
   if (pendingSeek === null || audio.readyState < 1) return;
   try {
-    audio.currentTime = clampPosition(pendingSeek, duration());
+    audio.currentTime = mediaPosition(clampPosition(pendingSeek, duration()));
     pendingSeek = null;
   } catch { /* iOS may wait for loadeddata before accepting a seek. */ }
   renderProgress();
@@ -95,7 +106,7 @@ function applySeek() {
 async function play() {
   clearError();
   const request = ++playRequest;
-  if (audio.ended || position() >= duration() - 0.2) {
+  if (audio.ended || (!continuous && position() >= duration() - 0.2)) {
     pendingSeek = 0;
     state.positions[state.track] = 0;
     state.completed = state.completed.filter(i => i !== state.track);
@@ -103,6 +114,9 @@ async function play() {
     save();
   }
   waiting = true;
+  confirmedPlaying = false;
+  lastPlaybackTime = audio.currentTime || 0;
+  lastProgressAt = Date.now();
   renderPlayback();
   applySeek();
   // Invoke play directly in the gesture/ended call stack for Safari.
@@ -121,7 +135,6 @@ function selectTrack(index, autoplay = false, {fromEnded = false} = {}) {
   save();
   switching = true;
   ++playRequest;
-  audio.pause();
   state.track = index;
   let saved = clampPosition(state.positions[index], tracks[index].seconds);
   if (fromEnded || (autoplay && saved >= tracks[index].seconds - 1)) {
@@ -130,9 +143,23 @@ function selectTrack(index, autoplay = false, {fromEnded = false} = {}) {
   }
   pendingSeek = saved;
   state.positions[index] = saved;
-  audio.src = new URL('./media/' + tracks[index].file, location.href).href;
+  const source = new URL('./media/' + (continuous ? continuous.file : tracks[index].file), location.href).href;
+  const reload = audio.src !== source;
+  if (reload) { audio.pause(); audio.src = source; audio.load(); confirmedPlaying = false; }
   audio.playbackRate = state.speed;
-  audio.load();
+  renderChapter();
+  clearError();
+  waiting = false;
+  hadSavedPosition = saved > 0;
+  switching = false;
+  if (!reload) applySeek();
+  renderProgress();
+  renderPlayback();
+  save(false);
+  if (autoplay) void play();
+}
+function renderChapter() {
+  const index = state.track;
   const track = tracks[index];
   $('chapter-label').textContent = track.label;
   $('chapter-count').textContent = track.number ? `${track.number} / ${book.chapterCount}` : '附加内容';
@@ -141,15 +168,23 @@ function selectTrack(index, autoplay = false, {fromEnded = false} = {}) {
   $('previous').disabled = index === 0;
   $('next').disabled = index === tracks.length - 1;
   $('speed').value = state.speed;
-  clearError();
-  waiting = false;
-  hadSavedPosition = saved > 0;
-  switching = false;
   setMediaMetadata();
-  renderProgress();
-  renderPlayback();
-  save(false);
-  if (autoplay) void play();
+}
+// Chapter boundaries are positions within ONE native media resource. Advancing
+// never changes src, pauses, loads, or invokes play, even with the page suspended.
+function synchronizeChapter() {
+  if (!continuous || switching || pendingSeek !== null || audio.readyState < 1) return;
+  const index = chapterAt(audio.currentTime || 0);
+  if (index === state.track) return;
+  if (index > state.track) {
+    for (let i = state.track; i < index; i++) {
+      state.positions[i] = tracks[i].seconds;
+      if (!state.completed.includes(i)) state.completed.push(i);
+    }
+  }
+  state.track = index;
+  hadSavedPosition = false;
+  renderChapter();
 }
 function seekTo(seconds) {
   pendingSeek = clampPosition(seconds, duration());
@@ -198,26 +233,43 @@ audio.addEventListener('loadedmetadata', () => { audio.playbackRate = state.spee
 audio.addEventListener('loadeddata', applySeek);
 audio.addEventListener('timeupdate', () => {
   if (switching) return;
+  synchronizeChapter();
+  if (!audio.paused && !audio.seeking && audio.currentTime > lastPlaybackTime + 0.05) {
+    confirmedPlaying = true; waiting = false; lastProgressAt = Date.now(); clearError();
+  }
+  lastPlaybackTime = audio.currentTime || 0;
+  renderPlayback();
   state.positions[state.track] = clampPosition(position(), duration());
   if (Date.now() - lastSave >= 1000) save();
   renderProgress();
 });
-audio.addEventListener('play', () => { if (!switching) { renderPlayback(); save(); } });
+audio.addEventListener('play', () => { confirmedPlaying = false; lastPlaybackTime = audio.currentTime || 0; lastProgressAt = Date.now(); if (!switching) { renderPlayback(); save(); } });
 audio.addEventListener('playing', () => { waiting = false; clearError(); renderPlayback(); });
-audio.addEventListener('pause', () => { if (!switching) { waiting = false; save(); renderProgress(); renderPlayback(); } });
+audio.addEventListener('pause', () => { confirmedPlaying = false; if (!switching) { waiting = false; save(); renderProgress(); renderPlayback(); } });
 audio.addEventListener('waiting', () => { if (!audio.paused) { waiting = true; renderPlayback(); } });
-audio.addEventListener('seeked', () => { if (!switching) { save(); renderProgress(); } });
+audio.addEventListener('seeking', () => { confirmedPlaying = false; waiting = !audio.paused; renderPlayback(); });
+audio.addEventListener('seeked', () => { lastPlaybackTime = audio.currentTime || 0; lastProgressAt = Date.now(); if (!switching) { synchronizeChapter(); save(); renderProgress(); } });
 audio.addEventListener('error', () => { if (!switching) { save(); showError('音档暂时无法读取。请检查网络后重试，进度仍会保留。'); } });
 audio.addEventListener('ended', () => {
+  synchronizeChapter();
+  confirmedPlaying = false;
   const index = state.track;
   state.positions[index] = duration();
   if (!state.completed.includes(index)) state.completed.push(index);
   save(false);
-  if (index < tracks.length - 1) selectTrack(index + 1, true, {fromEnded: true});
+  if (!continuous && index < tracks.length - 1) selectTrack(index + 1, true, {fromEnded: true});
   else { waiting = false; renderPlayback(); renderProgress(); }
 });
-document.addEventListener('visibilitychange', () => { save(); if (document.visibilityState === 'visible') renderProgress(); });
-window.addEventListener('pagehide', () => save());
+document.addEventListener('visibilitychange', () => { synchronizeChapter(); save(); if (document.visibilityState === 'visible') { lastProgressAt = Date.now(); renderProgress(); renderPlayback(); } });
+window.addEventListener('pagehide', () => { synchronizeChapter(); save(); });
+// A resolved play() promise or paused=false does not prove the playback clock moved.
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || audio.paused || audio.ended || switching) return;
+  if (Date.now() - lastProgressAt > 25000) {
+    audio.pause();
+    showError('播放尚未开始或已中断，请点重试继续。收听位置已保留。');
+  }
+}, 2000);
 if ('mediaSession' in navigator) {
   const handlers = {play: () => void play(), pause: () => audio.pause(), seekbackward: e => seekTo(position() - (e.seekOffset || 15)), seekforward: e => seekTo(position() + (e.seekOffset || 15)), seekto: e => seekTo(e.seekTime), previoustrack: () => selectTrack(state.track - 1, true), nexttrack: () => selectTrack(state.track + 1, true)};
   Object.entries(handlers).forEach(([name, handler]) => { try { navigator.mediaSession.setActionHandler(name, handler); } catch {} });
