@@ -52,6 +52,9 @@ function libraryAssets(){return ['index.html','library.js','library.css','offlin
 function bookAssets(){return [...new Set([...libraryAssets(),...[(base.href===libraryBase.href?'player.html':'index.html'),'app.js','unlock.js','offline.js','state.js','tracks.js','book.js','continuous.js','style.css','icon.svg','apple-touch-icon.png','manifest.webmanifest','locked/key-check.bin','locked/index.json'].map(file=>new URL(file,base).href)])];}
 async function shellResponse(request){
  const cache=await caches.open(APP_CACHE),key=canonical(request),cached=await cache.match(key),controller=new AbortController();
+ // Reopening the home-screen app must not wait for a weak connection before
+ // showing its saved page. Explicit app-refresh still fetches fresh assets.
+ if(cached&&/\/(?:index|player)\.html$/.test(new URL(key).pathname))return cached;
  const timer=setTimeout(()=>controller.abort(),cached?3000:12000);
  try{
   const response=await fetch(request,{signal:controller.signal,cache:'no-store'});

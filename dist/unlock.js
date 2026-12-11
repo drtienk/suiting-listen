@@ -1,4 +1,4 @@
-import { ensureWorker, WORKER_VERSION } from './offline.js?v=app-update-1';
+import { ensureWorker, WORKER_VERSION } from './offline.js?v=resume-1';
 const STORAGE='suiting-private-link-v1';
 function decodeKey(text){return /^[a-f0-9]{64}$/i.test(text)?new Uint8Array(text.match(/../g).map(x=>parseInt(x,16))):null;}
 function panel(message='请打开你的专属收听链接，即可开始播放。',showForm=true){
@@ -44,7 +44,7 @@ async function unlock(){
   // The fragment is never sent in an HTTP request; retain it for bookmarking.
   document.getElementById('unlock-screen').hidden=true;
   document.getElementById('player-content').hidden=false;
-  await import('./app.js?v=app-update-1');
+  await import('./app.js?v=resume-1');
  }catch(error){panel(error.name==='OperationError'?'这个收听链接无法解锁音档，请使用原本的完整链接。':'暂时无法准备音档，请检查网络后重新整理页面。访问资料仍保留。',error.name==='OperationError');}
 }
 void unlock();

@@ -1,4 +1,4 @@
-import { setupOffline, setupUpdate } from './offline.js?v=app-update-1';
+import { setupOffline, setupUpdate } from './offline.js?v=resume-1';
 import { book } from './book.js';
 import { continuous } from './continuous.js';
 import { STORAGE_KEY, restoreState, clampPosition, overallProgress } from './state.js';
@@ -38,6 +38,7 @@ function save(capture = true) {
   if (capture) state.positions[state.track] = clampPosition(position(), duration());
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem('suiting-last-session-v1', JSON.stringify({bookId:book.id}));
     storageAvailable = true;
     $('save-note').textContent = '进度已记在这台 iPhone · 下次接着听';
   } catch {
@@ -263,6 +264,9 @@ audio.addEventListener('ended', () => {
 });
 document.addEventListener('visibilitychange', () => { synchronizeChapter(); save(); if (document.visibilityState === 'visible') { lastProgressAt = Date.now(); renderProgress(); renderPlayback(); } });
 window.addEventListener('pagehide', () => { synchronizeChapter(); save(); });
+// A bfcache restore keeps the same audio element. Repaint its controls without
+// reloading the document or replacing the continuous media resource.
+window.addEventListener('pageshow', () => { lastProgressAt = Date.now(); renderChapter(); renderProgress(); renderPlayback(); });
 // A resolved play() promise or paused=false does not prove the playback clock moved.
 setInterval(() => {
   if (document.visibilityState !== 'visible' || audio.paused || audio.ended || switching) return;

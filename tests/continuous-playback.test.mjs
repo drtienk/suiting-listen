@@ -68,5 +68,9 @@ for(const folder of [site,...fs.readdirSync(path.join(site,'books')).map(name=>p
  restored.advanceClock(26000);restored.timers[0]();assert(restored.audio.paused);assert.equal(restored.elements.get('error').hidden,false,'a frozen clock must show a recoverable error');
  await restored.run('play()');restored.audio.progress(restored.audio.currentTime+0.4);assert.equal(restored.elements.get('error').hidden,true);assert.equal(restored.elements.get('play-caption').textContent,'正在收听');
  restored.run('selectTrack(2,false)');restored.run('seekTo(15)');assert.equal(restored.audio.currentTime,restored.continuous.offsets[2]+15);
+ assert.equal(JSON.parse(restored.storage.get('suiting-last-session-v1')).bookId,h.book.id);
+ const beforeResume=[restored.audio.src,restored.audio.loads,restored.audio.pauses,restored.audio.plays,restored.audio.currentTime];
+ restored.window.emit('pageshow');restored.document.emit('visibilitychange');
+ assert.deepEqual([restored.audio.src,restored.audio.loads,restored.audio.pauses,restored.audio.plays,restored.audio.currentTime],beforeResume,'returning to the app must keep its media and position');
  console.log(`${h.book.title}: ${h.tracks.length-1} boundaries, resume, background synchronization, chapter seek, and false-playing recovery passed.`);
 }

@@ -73,13 +73,14 @@ console.log('App refresh updates the shell without removing downloaded books or 
 // Discard all worker memory: reopening must read persistent keys, indexes and blocks.
 online=false;
 for(const book of books){
+ const beforePageFetches=fetches.length;
  const cold=worker(book.base),page=await cold.request(book.base===root?root+'player.html':book.base);
- assert.equal(page.headers.get('X-Suiting-Offline'),'1');
+ assert.equal(page.status,200);assert.equal(fetches.length,beforePageFetches,'saved page opens immediately without a network round trip');
  const response=await cold.request(book.base+'media/full-book-v1.mp3',{Range:'bytes=58-133'});
  assert.equal(response.status,206);assert.deepEqual(Buffer.from(await response.arrayBuffer()),book.plain.subarray(58,134));
  for(const asset of cold.call('bookAssets()'))assert.equal((await cold.request(asset)).status,200);
 }
-const library=await worker(root).request(root);assert.equal(library.headers.get('X-Suiting-Offline'),'1');assert.match(await library.text(),/library index.html/);
+const library=await worker(root).request(root);assert.equal(library.status,200);assert.match(await library.text(),/library index.html/);
 console.log('Cold offline reopen: original library bookmark, all player modules, persistent keys, and cross-block audio seeking passed.');
 // Availability is determined by actual cache contents, not a stale ready flag.
 const missing=books[2].chunks[2],audio=await caches.open('suiting-encrypted-v1');await audio.delete(missing);assert.equal(await availability(books[2].base),null);
