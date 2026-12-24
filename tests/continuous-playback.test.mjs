@@ -58,8 +58,9 @@ for(const folder of [site,...fs.readdirSync(path.join(site,'books')).map(name=>p
  h.audio._time=h.continuous.seconds;h.audio.emit('ended');
  assert(h.state().completed.includes(h.tracks.length-1));assert.equal(h.audio.loads,1);
  h.run('selectTrack(1,true)');await Promise.resolve();
- h.audio.progress(h.continuous.offsets[1]+20.5);h.audio.pause();
- const restored=harness(folder,h.storage);restored.metadata();assert.equal(restored.state().track,1);assert.equal(restored.audio.currentTime,restored.continuous.offsets[1]+20.5);
+ const resumePosition=Math.min(20.5,h.tracks[1].seconds/2); // Epigraphs can be shorter than the usual seek.
+ h.audio.progress(h.continuous.offsets[1]+resumePosition);h.audio.pause();
+ const restored=harness(folder,h.storage);restored.metadata();assert.equal(restored.state().track,1);assert.equal(restored.audio.currentTime,restored.continuous.offsets[1]+resumePosition);
  await restored.run('play()');restored.document.visibilityState='hidden';
  restored.audio._time=restored.continuous.offsets[4]+2;
  const before=[restored.audio.src,restored.audio.loads,restored.audio.plays];
